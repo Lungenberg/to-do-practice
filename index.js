@@ -2,9 +2,9 @@ const createTaskBtn = document.querySelector('.create-task-btn')
 const createTaskInput = document.querySelector('.create-task-input')
 
 // Кнопки для взаимодействия с задачей
-const crossErrBtn = document.querySelector('.cross-err-btn')
-const starImportantBtn = document.querySelector('.star-important')
-const doneBtn = document.querySelector('.done-btn')
+const crossErrBtn = document.querySelectorAll('.cross-err-btn')
+const starImportantBtn = document.querySelectorAll('.star-important')
+const doneBtn = document.querySelectorAll('.done-btn')
 
 const clearBtn = document.querySelector('.header__clear-btn')
 
@@ -28,6 +28,7 @@ createTaskBtn.addEventListener('click', () => {
               <div class="important">
                 <svg
                   class="star-important"
+                  onclick="makeImportantTask(this)"
                   width="19"
                   height="19"
                   viewBox="0 0 19 19"
@@ -55,11 +56,49 @@ createTaskBtn.addEventListener('click', () => {
     createTaskInput.focus() // Возвращение фокуса в поле ввода (можно продолжить писать не кликая)
 })
 
-function doneTask(target) {
+function doneTask(target) { // target - кликнутый элемент
     const task = target.closest('.main__list-item')
     task.querySelector('.task-name').classList.toggle('done-task')
 }
 
+function deleteTask(target) { // target - кликнутый элемент
+  const taskToDelete = target.closest('.main__list-item') // возвращается контейнер одной задачи - то, что удаляется целиком
+  taskToDelete.remove() // полное удаление всей карточки задачи
+}
+
+function makeImportantTask(target) {
+  const taskToImportant = target.closest('.main__list-item')
+  const star = taskToImportant.querySelector('.star-important')
+
+  star.classList.toggle('star-important-checked')
+}
+
+// способ удаления без inline-обработчика
+taskList.addEventListener('click', (e) => {
+  const del = e.target.closest('.cross-err-btn');
+  if (del) { // если клик пришёлся по крестику
+    const item = del.closest('.main__list-item');
+    if (item) {
+      item.remove();
+    }
+  }
+})
+
 doneBtn.forEach(element => {
     element.addEventListener('click', doneTask)
+})
+
+crossErrBtn.forEach(element => {
+  element.addEventListener('click', deleteTask)
+})
+
+starImportantBtn.forEach(element => {
+  element.addEventListener('click', makeImportantTask)
+})
+
+clearBtn.addEventListener('click', () => {
+  const allTasks = document.querySelectorAll('.main__list-item')
+  allTasks.forEach(element => {
+    element.remove()
+  })
 })
